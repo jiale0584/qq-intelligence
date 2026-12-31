@@ -1,0 +1,13 @@
+[Unit]
+Description=QQ Intelligence evening report and notification
+After=docker.service network-online.target
+Requires=docker.service
+ConditionPathExists=@ROOT@/production-enabled
+
+[Service]
+Type=oneshot
+User=@USER@
+WorkingDirectory=@ROOT@
+UMask=0077
+TimeoutStartSec=12min
+ExecStart=/usr/bin/python3 -B @ROOT@/deploy/daily.py --notifier @NOTIFIER@

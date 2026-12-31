@@ -42,6 +42,11 @@ export class MessageDatabase {
       message.text, message.replyToMessageId).changes === 1;
   }
 
+  // Report migrations use the same WAL connection as the collector schema.
+  connection(): DatabaseSync {
+    return this.database;
+  }
+
   close(): void {
     this.database.close();
   }

@@ -1,0 +1,60 @@
+services:
+  collector:
+    profiles: [production]
+    image: qq-intelligence-app:local
+    build: {context: ., target: app}
+    init: true
+    user: '${QQ_RUN_AS:-1000:1000}'
+    command: ['sh', '-ec', 'test -f /run/qq/production-enabled; exec node --env-file=/run/qq/onebot.env src/collector.ts']
+    environment:
+      QQ_DB_PATH: /state/messages.db
+    volumes:
+      - ./data:/state
+      - type: bind
+        source: ./production-enabled
+        target: /run/qq/production-enabled
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: '${QQ_CONFIG_DIR:-./runtime}/onebot.env'
+        target: /run/qq/onebot.env
+        read_only: true
+        bind: {create_host_path: false}
+    restart: unless-stopped
+    mem_limit: 160m
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    logging:
+      driver: local
+      options: {max-size: '5m', max-file: '3'}
+  report:
+    profiles: [production]
+    image: qq-intelligence-app:local
+    build: {context: ., target: app}
+    init: true
+    user: '${QQ_RUN_AS:-1000:1000}'
+    entrypoint: ['node', '--env-file=/run/qq/secrets.env', 'src/report.ts']
+    environment:
+      QQ_DB_PATH: /state/messages.db
+      QQ_REPORT_DIR: /reports
+    volumes:
+      - ./data:/state
+      - ./reports:/reports
+      - type: bind
+        source: '${QQ_CONFIG_DIR:-./runtime}/secrets.env'
+        target: /run/qq/secrets.env
+        read_only: true
+        bind: {create_host_path: false}
+    mem_limit: 192m
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    logging:
+      driver: 'none'
+  verify:
+    profiles: [mock]
+    image: qq-intelligence-verify:local
+    build: {context: ., target: verify}
+    network_mode: none
+    mem_limit: 320m
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']

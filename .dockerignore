@@ -1,0 +1,11 @@
+**
+!package*.json
+!tsconfig.json
+!src/
+!src/**
+!test/
+!test/**
+!deploy/
+!deploy/test_lain.py
+!deploy/lain-send.py
+!deploy/daily.py

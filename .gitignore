@@ -4,6 +4,9 @@
 /llbot-data/
 /data/
 /reports/
+/runtime/
+/production-enabled
+__pycache__/
 /node_modules/
 /dist/
 /coverage/
