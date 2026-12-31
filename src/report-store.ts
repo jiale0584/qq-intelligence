@@ -114,6 +114,8 @@ export class ReportStore {
 
   status() {
     return { jobs: this.db.prepare(`SELECT j.day,j.after_id,j.high_id,j.next_id,j.state,o.delivery FROM report_jobs j LEFT JOIN report_outbox o USING(day) ORDER BY j.day DESC LIMIT 20`).all(),
+      coverage: this.db.prepare(`SELECT 1 FROM sqlite_schema WHERE type='table' AND name='collector_gaps'`).get()
+        ? this.db.prepare('SELECT id,since,until,status FROM collector_gaps ORDER BY id DESC LIMIT 20').all() : [],
       usage: this.db.prepare(`SELECT count(*) AS calls,coalesce(sum(total_tokens),0) AS tokens,
         coalesce(sum(input_tokens),0) AS input_tokens,coalesce(sum(output_tokens),0) AS output_tokens,
         sum(estimate_cny) AS estimated_cny,count(*)-count(estimate_cny) AS calls_without_estimate FROM report_usage`).get() };
